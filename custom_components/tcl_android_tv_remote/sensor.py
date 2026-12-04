@@ -95,6 +95,12 @@ class TclCurrentSourceSensor(_CoordinatedEntity, SensorEntity):
 
     @property
     @override
+    def available(self) -> bool:
+        """Unavailable with the TV, not only when ADB's poll fails."""
+        return super().available and self._attr_available
+
+    @property
+    @override
     def native_value(self) -> str | None:
         return self._sources.current_source()
 

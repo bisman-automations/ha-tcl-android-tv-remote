@@ -385,9 +385,10 @@ class SourceManager:
 
     def current_source(self) -> str | None:
         """Active HDMI input when on one, else the current app's friendly name."""
-        if self.coordinator and self.coordinator.data:
-            if name := self.coordinator.data.current_source_name:
-                return name
+        data = self.coordinator.data if self.coordinator else None
+        # ADB keeps the last input it saw after it drops; only trust it live.
+        if data and data.available and (name := data.current_source_name):
+            return name
         current = self.api.current_app
         if not current:
             return None

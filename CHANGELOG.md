@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.11] - 2026-12-04
+
+### Fixed
+
+- **The source no longer sticks on an HDMI input when ADB drops.** If ADB stopped answering (for example when the Wireless debugging port changed) while the TV was on an HDMI input, the media player, the Source select and the Current source sensor kept showing that input, even after you switched to an app. They now go by the app the TV reports until ADB is back.
+- **Current source shows unavailable when the TV can't be reached.** It used to keep showing the last source while the media player was unavailable.
+
 ## [1.1.10] - 2026-11-22
 
 ### Fixed
@@ -150,6 +157,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Discovery only offers TVs that identify as TCL.
   - Minimum Home Assistant version: 2025.8.0.
 
+[1.1.11]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.10...v1.1.11
 [1.1.10]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.9...v1.1.10
 [1.1.9]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.7...v1.1.8

@@ -405,3 +405,40 @@ async def test_unload_clears_adb_offline_issue(hass: HomeAssistant) -> None:
     assert issues.async_get_issue(DOMAIN, issue_id)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert issues.async_get_issue(DOMAIN, issue_id) is None
+
+
+CURRENT_SOURCE = "sensor.tcl_living_room_current_source"
+
+
+async def test_stale_hdmi_input_is_not_shown_when_adb_drops(
+    hass: HomeAssistant,
+) -> None:
+    """ADB keeps its last input after it drops; the source isn't taken from it."""
+    adb = _fake_adb()
+    entry = make_entry(CLASSIC_OPTIONS)
+    await _setup(hass, entry, adb)
+    assert hass.states.get(MEDIA_PLAYER).attributes["source"] == "Apple TV"
+    assert hass.states.get(CURRENT_SOURCE).state == "Apple TV"
+
+    # ADB goes away (the client still remembers the input it last saw), and
+    # the TV switches to an app.
+    adb.available = False
+    adb.keep_alive_tick.return_value = False
+    adb.status = "offline"
+    await entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(MEDIA_PLAYER).attributes.get("source") != "Apple TV"
+    assert hass.states.get(CURRENT_SOURCE).state != "Apple TV"
+
+
+async def test_current_source_unavailable_with_the_tv(
+    hass: HomeAssistant, mock_api: MagicMock
+) -> None:
+    """When the TV can't be reached, Current source shows unavailable."""
+    await _setup(hass, make_entry(CLASSIC_OPTIONS), _fake_adb())
+    assert hass.states.get(CURRENT_SOURCE).state == "Apple TV"
+    for call in mock_api.add_is_available_updated_callback.call_args_list:
+        call.args[0](False)
+    await hass.async_block_till_done()
+    assert hass.states.get(MEDIA_PLAYER).state == "unavailable"
+    assert hass.states.get(CURRENT_SOURCE).state == "unavailable"
