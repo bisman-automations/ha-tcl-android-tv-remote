@@ -29,6 +29,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .adb import HDMI_NAME_RE, AdbClient, HdmiSource
 from .const import (
+    CONF_APP_ADB,
     CONF_APP_NAME,
     CONF_HDMI_INPUTS,
     CONF_HDMI_REMOVED,
@@ -44,6 +45,17 @@ _LOGGER = logging.getLogger(__name__)
 # The media player and the Source select do not: they stay when an input goes.
 _HDMI_ENTITY_PREFIX = "_hdmi_"
 _AMBIGUOUS = object()
+# An Android package name: what `monkey -p` is given, so nothing else gets
+# into the shell command.
+_PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
+
+
+def adb_launch_command(package: str) -> str | None:
+    """The shell command that starts an app's TV launcher activity, or None
+    when `package` isn't a plain package name (a deep link, say)."""
+    if not _PACKAGE_RE.match(package):
+        return None
+    return f"monkey -p {package} -c android.intent.category.LEANBACK_LAUNCHER 1"
 
 
 def format_input_label(source: HdmiSource) -> str:
@@ -428,7 +440,32 @@ class SourceManager:
                     },
                 )
             return
-        self.launch_app(self.app_package(name))
+        await self.async_launch_app(self.app_package(name))
+
+    async def async_launch_app(self, app_link: str) -> None:
+        """Launch an app: over ADB when the app is set to, else (or when that
+        fails) over the remote protocol."""
+        app = self.apps.get(app_link) or {}
+        if app.get(CONF_APP_ADB) and await self._async_launch_with_adb(app_link):
+            return
+        self.launch_app(app_link)
+
+    async def _async_launch_with_adb(self, package: str) -> bool:
+        command = adb_launch_command(package)
+        if command is None or self.coordinator is None or self.adb is None:
+            _LOGGER.debug("Can't start %s over ADB; using the remote", package)
+            return False
+        output = await self.coordinator.async_adb_command(command)
+        # monkey reports "No activities found to run" (and injects nothing)
+        # when the package has no TV launcher activity.
+        if output is None or "Events injected: 1" not in output:
+            _LOGGER.debug(
+                "Starting %s over ADB failed (%s); using the remote",
+                package,
+                (output or self.adb.last_error or "no reply").strip()[:200],
+            )
+            return False
+        return True
 
     def launch_app(self, app_link: str) -> None:
         """Launch an app; must be called from the event loop."""

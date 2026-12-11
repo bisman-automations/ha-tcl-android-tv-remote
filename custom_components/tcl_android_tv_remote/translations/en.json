@@ -126,12 +126,14 @@
         "title": "Configure application",
         "description": "Configure application ID {app_id}",
         "data": {
+          "app_adb": "Start with ADB",
           "app_delete": "Delete this application",
           "app_icon": "Application icon",
           "app_id": "Application ID",
           "app_name": "Application name"
         },
         "data_description": {
+          "app_adb": "Start the app over ADB instead of the remote. Use this for apps that don't open from the source list on newer TVs. Needs ADB; when ADB can't start it, the remote is tried.",
           "app_icon": "Image URL. From the Play Store app page, right click on the icon and select 'Copy image address'. Alternatively upload an image under /config/www/ and use /local/filename.",
           "app_id": "E.g. {example_app_id} for {example_app_play_store_url}",
           "app_name": "Name of the application as it should be displayed in Home Assistant."

@@ -43,6 +43,7 @@ from .const import (
     CONF_ADB_MODE,
     CONF_ADB_PORT,
     CONF_ADB_PORT_DEFAULT,
+    CONF_APP_ADB,
     CONF_APP_ICON,
     CONF_APP_NAME,
     CONF_APPS,
@@ -550,10 +551,13 @@ class TclAndroidTvRemoteOptionsFlowHandler(OptionsFlowWithReload):
                 if user_input.get(CONF_APP_DELETE, False):
                     self._apps.pop(app_id, None)
                 else:
-                    self._apps[app_id] = {
+                    app = {
                         CONF_APP_NAME: user_input.get(CONF_APP_NAME, ""),
                         CONF_APP_ICON: user_input.get(CONF_APP_ICON, ""),
                     }
+                    if user_input.get(CONF_APP_ADB):
+                        app[CONF_APP_ADB] = True
+                    self._apps[app_id] = app
         return self._save({})
 
     @callback
@@ -569,6 +573,9 @@ class TclAndroidTvRemoteOptionsFlowHandler(OptionsFlowWithReload):
                 CONF_APP_ICON,
                 description={"suggested_value": current.get(CONF_APP_ICON, "")},
             ): str,
+            vol.Optional(
+                CONF_APP_ADB, default=bool(current.get(CONF_APP_ADB, False))
+            ): bool,
         }
         if app_id == APPS_NEW_ID:
             data_schema = vol.Schema({**app_schema, vol.Required(CONF_APP_ID): str})

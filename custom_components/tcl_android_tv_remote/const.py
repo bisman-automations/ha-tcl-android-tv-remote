@@ -9,6 +9,8 @@ CONF_ENABLE_IME: Final = "enable_ime"
 CONF_ENABLE_IME_DEFAULT_VALUE: Final = True
 CONF_APP_NAME: Final = "app_name"
 CONF_APP_ICON: Final = "app_icon"
+# Start the app over ADB (monkey) instead of the remote protocol (1.2.0).
+CONF_APP_ADB: Final = "app_adb"
 
 # ADB / HDMI
 CONF_ENABLE_ADB: Final = "enable_adb"

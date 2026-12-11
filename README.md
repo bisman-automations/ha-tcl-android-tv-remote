@@ -95,7 +95,7 @@ When ADB goes offline, a repair issue explains what to check on the TV. It clear
 **Configure** opens a menu:
 
 - **Settings** — IME (current-app detection), ADB on/off, ADB connection type and port, keep-alive interval
-- **Applications** — add, rename, set icons for or delete apps; optionally add the TCL / Google TV presets
+- **Applications** — add, rename, set icons for or delete apps; optionally add the TCL / Google TV presets. Tick **Start with ADB** for an app that won't open from the source list (some regional apps on Android 12 and newer); it is then started over ADB, and over the remote if ADB can't start it
 - **HDMI inputs** — remove inputs you no longer want on the source list, or rebuild the whole list after changing HDMI cables
 - **Pair Wireless debugging** — pair (or re-pair) and switch to Wireless debugging
 

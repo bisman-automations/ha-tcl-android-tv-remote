@@ -294,7 +294,7 @@ class TclAndroidTvRemoteMediaPlayerEntity(
             return
 
         if media_type in [MediaType.URL, MediaType.APP]:
-            self._sources.launch_app(media_id)
+            await self._sources.async_launch_app(media_id)
             return
 
         raise HomeAssistantError(
