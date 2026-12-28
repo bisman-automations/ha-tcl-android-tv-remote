@@ -36,6 +36,8 @@ HDMI_CEC_DEVICE_RE = re.compile(
     r"CEC:.*?display_name:\s*(?P<label>.*?)\s+power_status:.*?port_id:\s*(?P<port>\d+)",
     re.I,
 )
+# CEC active inputs report like .../HDMI300004 (port 3) instead of HW17
+CEC_ACTIVE_INPUT_RE = re.compile(r"HDMI(\d)0{4}\d$")
 # Fallback when custom labels / dumpsys are incomplete (TCL common mapping)
 TCL_HW_FALLBACK_NAMES = {
     15: "HDMI 1",
@@ -993,9 +995,7 @@ class AdbClient:
                 or hdmi.input_id in self._active_input
             ):
                 return hdmi.name
-        # TCL CEC inputs report like .../HDMI300004 (port 3) instead of HW17
-        import re as _re
-        m = _re.search(r"HDMI(\d)0{4}\d$", self._active_input)
+        m = CEC_ACTIVE_INPUT_RE.search(self._active_input)
         if m:
             port = m.group(1)
             for hdmi in self._hdmi_sources:
