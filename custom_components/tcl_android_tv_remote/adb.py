@@ -993,6 +993,14 @@ class AdbClient:
                 or hdmi.input_id in self._active_input
             ):
                 return hdmi.name
+        # TCL CEC inputs report like .../HDMI300004 (port 3) instead of HW17
+        import re as _re
+        m = _re.search(r"HDMI(\d)0{4}\d$", self._active_input)
+        if m:
+            port = m.group(1)
+            for hdmi in self._hdmi_sources:
+                if hdmi.name.startswith(f"HDMI {port}"):
+                    return hdmi.name
         return None
 
 
