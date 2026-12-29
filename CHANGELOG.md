@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-28
+
+### Fixed
+
+- **Current source is correct for CEC HDMI inputs.** On some TCL models (e.g. 75C6K) an active CEC input reports as `…/HDMI300004` instead of the usual `HW17`-style id, so Current source stayed unknown. It now maps those `HDMI<port>0000n` values to the matching HDMI port.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added
@@ -163,6 +169,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Discovery only offers TVs that identify as TCL.
   - Minimum Home Assistant version: 2025.8.0.
 
+[1.2.1]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.11...v1.2.0
 [1.1.11]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.10...v1.1.11
 [1.1.10]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.9...v1.1.10
