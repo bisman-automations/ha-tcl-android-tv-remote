@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-28
+
+### Fixed
+
+- **HDMI inputs with large hardware IDs are discovered.** On some TCL models the hardware map uses IDs such as `1413744128` instead of the usual small `HW15`–`HW18` range. Those ports were dropped, so only generic fallbacks appeared. They are kept when present in the TV’s hardware map as HDMI (`type=9`), and non-HDMI map entries are still ignored.
+
 ## [1.2.1] - 2026-12-28
 
 ### Fixed
@@ -169,6 +175,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Discovery only offers TVs that identify as TCL.
   - Minimum Home Assistant version: 2025.8.0.
 
+[1.2.2]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.11...v1.2.0
 [1.1.11]: https://github.com/bisman-automations/ha-tcl-android-tv-remote/compare/v1.1.10...v1.1.11

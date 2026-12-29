@@ -70,6 +70,25 @@ def test_extract_hdmi_sources_prefers_custom_then_cec() -> None:
     assert all("30004" not in s.input_id for s in sources)
 
 
+def test_extract_hdmi_sources_keeps_large_hw_ids_present_in_hardware_map() -> None:
+    dumpsys = """
+TvInputHardwareInfo {id=1413744128, type=9, device_id=0, hdmi_port=1}
+TvInputHardwareInfo {id=1413744384, type=9, device_id=0, hdmi_port=2}
+TvInputHardwareInfo {id=2, type=1, device_id=0}
+  1413744128: com.tcl.tvinput/.TvPassThroughService/HW1413744128
+  1413744384: com.tcl.tvinput/.TvPassThroughService/HW1413744384
+  2: com.tcl.tvinput/.TvPassThroughService/HDMI30004
+inputId: com.tcl.tvinput/.TvPassThroughService/HW1413744128
+"""
+    sources = extract_hdmi_sources(dumpsys)
+    by_port = {s.port: s for s in sources}
+    assert set(by_port) == {1, 2}
+    assert by_port[1].input_id.endswith("HW1413744128")
+    assert by_port[2].input_id.endswith("HW1413744384")
+    # HDMI30004-style noise and non-HDMI hardware map entries stay out
+    assert all("30004" not in s.input_id for s in sources)
+
+
 def test_extract_hdmi_sources_without_labels_uses_ports() -> None:
     names = [s.name for s in extract_hdmi_sources(TCL_DUMPSYS)]
     assert names == ["HDMI 1", "HDMI 2 - PlayStation 5", "HDMI 3"]

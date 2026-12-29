@@ -233,13 +233,16 @@ def extract_hdmi_sources(
         input_type: int | None = None
         if hw_match:
             hw_id = int(hw_match.group("hid"))
-            # Ignore absurd hardware ids (e.g. HDMI30004 noise from dumpsys)
-            if hw_id > 64:
+            # Large IDs are noise unless present in the TV's hardware map
+            if hw_id > 64 and str(hw_id) not in hardware:
                 continue
             if str(hw_id) in hardware:
                 info = hardware[str(hw_id)]
                 port = info.get("port")  # type: ignore[assignment]
                 input_type = info.get("type")  # type: ignore[assignment]
+                # type 9 = HDMI; skip tuner/AV/etc. entries from the map
+                if input_type is not None and input_type != 9:
+                    continue
 
         # Prefer TV Settings custom label → CEC name → generic HDMI N
         custom = custom_labels.get(input_id)
